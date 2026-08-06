@@ -67,7 +67,9 @@ class HudView:
         self.group.append(self._deg)
         self._position_degree()
 
+        self._build_train_icon()
         self._path = self._label(NEUTRAL, _PATH_Y)
+        self._path.anchored_position = (11, _PATH_Y)  # room for the train icon
         self._path.text = "--"
 
         # Remember last values so per-frame calls don't reflow labels needlessly.
@@ -82,6 +84,28 @@ class HudView:
         self.group.append(lbl)
         return lbl
 
+    def _build_train_icon(self):
+        # A tiny 8x5 subway car so the PATH minutes read as "next train".
+        rows = (
+            " BBBBBB ",
+            "BBBBBBBB",
+            "BWWBBWWB",
+            "BBBBBBBB",
+            " D    D ",
+        )
+        bmp = displayio.Bitmap(8, 5, 4)
+        pal = displayio.Palette(4)
+        pal.make_transparent(0)
+        pal[1] = 0x8890A0  # car body (neutral steel, so the colored number pops)
+        pal[2] = 0xC8D8EC  # windows
+        pal[3] = 0x20202A  # wheels
+        code = {"B": 1, "W": 2, "D": 3}
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch in code:
+                    bmp[x, y] = code[ch]
+        self.group.append(displayio.TileGrid(bmp, pixel_shader=pal, x=1, y=_PATH_Y + 4))
+
     def _position_degree(self):
         # 6px per glyph; sit the square one pixel past the last digit.
         self._deg.x = _LEFT_X + len(self._temp.text) * 6
@@ -91,7 +115,10 @@ class HudView:
         if (hh, mm) == self._last_hhmm:
             return
         self._last_hhmm = (hh, mm)
-        self._clock.text = "%02d:%02d" % (hh, mm)
+        # 12-hour clock with a trailing a/p (not military time).
+        h12 = hh % 12 or 12
+        suffix = "a" if hh < 12 else "p"
+        self._clock.text = "%d:%02d%s" % (h12, mm, suffix)
 
     def set_temp(self, temp_f):
         text = "--" if temp_f is None else "%d" % int(round(temp_f))

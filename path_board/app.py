@@ -10,12 +10,16 @@ import gc
 import time
 
 from hal import poll_key, set_root_group, should_quit
-from ui import layout, scene
+from ui import character, layout, scene
 from ui.hud import HudView
 from ui.scene import SceneView
 
 DEFAULT_POLL_SECONDS = 30
 _PHASES = (scene.DAY, scene.TWILIGHT, scene.NIGHT)
+
+# Sim keyboard -> forced sprite state (for eyeballing). "a"/space = auto.
+_KEY_STATES = {"i": "idle", "r": "run", "d": "dance"}
+_KEY_AUTO = ("a", "space")
 
 
 def run(display, feeds, debug=False, max_frames=None, poll_seconds=None,
@@ -27,8 +31,11 @@ def run(display, feeds, debug=False, max_frames=None, poll_seconds=None,
     """
     root = layout.build_root(display)
     scene_view = SceneView(debug=debug)
+    character_view = character.load_view(debug=debug)
     hud_view = HudView()
+    # z-order: scene behind, sprites on the street, HUD text on top.
     root.append(scene_view.group)
+    root.append(character_view.group)
     root.append(hud_view.group)
     set_root_group(display, root)
 
@@ -41,7 +48,7 @@ def run(display, feeds, debug=False, max_frames=None, poll_seconds=None,
         # hardware there's no window and should_quit() is always False.
         if should_quit(display):
             break
-        poll_key(display)  # drain KEYDOWN so the window stays responsive
+        _handle_key(poll_key(display), character_view, debug)
 
         now = time.monotonic()
 
@@ -66,12 +73,22 @@ def run(display, feeds, debug=False, max_frames=None, poll_seconds=None,
                 wx["sunrise_min"], wx["sunset_min"],
             )
         scene_view.update(phase, wx["cond"], frame)
+        character_view.update(soonest, now)
 
         display.refresh()
         frame += 1
         if max_frames is not None and frame >= max_frames:
             break
         time.sleep(0.02)
+
+
+def _handle_key(key, character_view, debug):
+    if not key:
+        return
+    if key in _KEY_STATES:
+        character_view.force_state(_KEY_STATES[key])
+    elif key in _KEY_AUTO:
+        character_view.force_state(None)
 
 
 def _fetch(source, debug):
