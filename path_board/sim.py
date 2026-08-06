@@ -14,7 +14,8 @@ from hal.display_sim import make_display
 def main():
     display = make_display(scale=8)
     source = FakeSource()
-    run(display, source, debug=True)
+    # Poll fast so the fake script visibly rotates (live uses 30s on-device).
+    run(display, source, debug=True, poll_seconds=3)
 
 
 if __name__ == "__main__":
