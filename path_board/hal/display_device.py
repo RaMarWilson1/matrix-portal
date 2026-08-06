@@ -14,7 +14,9 @@ def make_display(bit_depth=4):
     Start at bit_depth=4 per SPEC; raise only if color banding looks bad and
     memory still allows.
     """
+    import displayio
     from adafruit_matrixportal.matrix import Matrix
 
+    displayio.release_displays()  # idempotent; safe on soft-reload
     matrix = Matrix(width=BOARD, height=BOARD, bit_depth=bit_depth)
     return matrix.display

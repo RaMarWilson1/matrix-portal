@@ -8,22 +8,29 @@ Pygame window.
 import gc
 import time
 
-from hal import set_root_group, should_quit
-from ui import layout
+from hal import poll_key, set_root_group, should_quit
+from ui import character, layout
 from ui.departures import DeparturesView
 
 DEFAULT_POLL_SECONDS = 30
+
+# Sim keyboard -> forced sprite state (for eyeballing timing). "a"/space = auto.
+_KEY_STATES = {"i": "idle", "r": "run", "d": "dance"}
+_KEY_AUTO = ("a", "space")
 
 
 def run(display, source, debug=False, max_frames=None, poll_seconds=None):
     """Drive the display forever (or ``max_frames`` passes for headless tests)."""
     root = layout.build_root(display)
     departures_view = DeparturesView()
+    character_view = character.load_view(debug=debug)
     root.append(departures_view.group)
+    root.append(character_view.group)
     set_root_group(display, root)
 
     interval = DEFAULT_POLL_SECONDS if poll_seconds is None else poll_seconds
     last_poll = None
+    soonest = None
     frames = 0
     while True:
         # Pygame needs this every pass or the close button is ignored; on real
@@ -31,16 +38,33 @@ def run(display, source, debug=False, max_frames=None, poll_seconds=None):
         if should_quit(display):
             break
 
+        _handle_key(poll_key(display), character_view, debug)
+
         now = time.monotonic()
         if last_poll is None or (now - last_poll) >= interval:
-            departures_view.update(_fetch(source, debug))
+            departures = _fetch(source, debug)
+            departures_view.update(departures)
+            soonest = departures[0].minutes if departures else None
             last_poll = now
+
+        character_view.update(soonest, now)
 
         display.refresh()
         frames += 1
         if max_frames is not None and frames >= max_frames:
             break
         time.sleep(0.02)
+
+
+def _handle_key(key, character_view, debug):
+    if not key:
+        return
+    if key in _KEY_STATES:
+        character_view.force_state(_KEY_STATES[key])
+    elif key in _KEY_AUTO:
+        character_view.force_state(None)
+    if debug:
+        print("key:", key)
 
 
 def _fetch(source, debug):

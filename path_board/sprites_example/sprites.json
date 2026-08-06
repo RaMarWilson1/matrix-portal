@@ -1,0 +1,27 @@
+{
+  "cycle_ms": 12000,
+  "characters": [
+    {
+      "name": "blip",
+      "sheet": "blip.bmp",
+      "frame_w": 32,
+      "frame_h": 32,
+      "states": {
+        "idle":  {"frames": [0, 1], "ms": 450, "loop": true},
+        "run":   {"frames": [2, 3], "ms": 140, "loop": true},
+        "dance": {"frames": [4, 5], "ms": 120, "loop": true}
+      }
+    },
+    {
+      "name": "spark",
+      "sheet": "spark.bmp",
+      "frame_w": 32,
+      "frame_h": 32,
+      "states": {
+        "idle":  {"frames": [0, 1], "ms": 500, "loop": true},
+        "run":   {"frames": [2, 3], "ms": 130, "loop": true},
+        "dance": {"frames": [4, 5], "ms": 110, "loop": true}
+      }
+    }
+  ]
+}

@@ -26,3 +26,22 @@ def should_quit(display):
     """
     check = getattr(display, "check_quit", None)
     return bool(check()) if check else False
+
+
+def poll_key(display):
+    """Name of a key pressed since the last call in the sim (e.g. "i"), else None.
+
+    No-op on hardware, which has no keyboard.  Only pulls KEYDOWN events, which
+    the Pygame driver's check_quit() leaves untouched, so the two don't fight
+    over the event queue.
+    """
+    if not hasattr(display, "check_quit"):  # not the sim display
+        return None
+    try:
+        import pygame
+    except ImportError:
+        return None
+    key = None
+    for event in pygame.event.get(pygame.KEYDOWN):
+        key = pygame.key.name(event.key)  # keep the most recent this frame
+    return key
