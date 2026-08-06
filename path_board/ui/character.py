@@ -134,6 +134,16 @@ class CharacterView:
         self._forced_state = state
         _log(self._debug, "forced state ->", state)
 
+    def cycle(self, delta=1):
+        """Jump to the next/previous character, centered so it shows at once."""
+        self._i = (self._i + delta) % len(self._characters)
+        character = self._characters[self._i]
+        self._x = float((layout.BOARD_W - character.frame_w) // 2)
+        self.group[self._slot] = character.tilegrid
+        character.tilegrid.x = int(self._x)
+        character.tilegrid.y = layout.BOARD_H - character.frame_h
+        _log(self._debug, "cycled to", character.name)
+
     def update(self, minutes, now):
         character = self._characters[self._i]
         state = self._forced_state or state_for_minutes(minutes)

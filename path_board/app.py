@@ -17,9 +17,11 @@ from ui.scene import SceneView
 DEFAULT_POLL_SECONDS = 30
 _PHASES = (scene.DAY, scene.TWILIGHT, scene.NIGHT)
 
-# Sim keyboard -> forced sprite state (for eyeballing). "a"/space = auto.
+# Sim keyboard: force a sprite state, cycle characters, or return to auto.
 _KEY_STATES = {"i": "idle", "r": "run", "d": "dance"}
 _KEY_AUTO = ("a", "space")
+_KEY_NEXT = ("n", "right")   # next character
+_KEY_PREV = ("p", "left")    # previous character
 
 
 def run(display, feeds, debug=False, max_frames=None, poll_seconds=None,
@@ -89,6 +91,10 @@ def _handle_key(key, character_view, debug):
         character_view.force_state(_KEY_STATES[key])
     elif key in _KEY_AUTO:
         character_view.force_state(None)
+    elif key in _KEY_NEXT:
+        character_view.cycle(1)
+    elif key in _KEY_PREV:
+        character_view.cycle(-1)
 
 
 def _fetch(source, debug):
