@@ -88,7 +88,7 @@ class Character:
         self._states = states
         self._state = None
         self._frame_i = 0
-        self._last_advance = 0.0
+        self._last_advance = None  # set to `now` on first animate (clock is absolute)
         self.set_state("idle")
 
     def set_state(self, state):
@@ -107,6 +107,9 @@ class Character:
     def animate(self, now):
         frames, ms, loop = self._states[self._state]
         if len(frames) <= 1:
+            return
+        if self._last_advance is None:  # first frame: baseline the clock
+            self._last_advance = now
             return
         if (now - self._last_advance) * 1000.0 >= ms:
             self._last_advance = now
@@ -131,7 +134,7 @@ class CharacterView:
         self._characters = characters
         self._i = 0
         self._cycle_ms = cycle_ms
-        self._last_cycle = 0.0
+        self._last_cycle = None  # set to `now` on first update (clock is absolute)
         self._forced_state = None
 
         # The active sprite occupies a fixed slot in the group so cycling is a
@@ -167,11 +170,14 @@ class CharacterView:
             _log(True, "forced state ->", state)
 
     def update(self, minutes, now):
-        if len(self._characters) > 1 and (now - self._last_cycle) * 1000.0 >= self._cycle_ms:
-            self._last_cycle = now
-            self._i = (self._i + 1) % len(self._characters)
-            self.group[self._slot] = self._characters[self._i].tilegrid
-            _log(self._debug, "cycled to", self._characters[self._i].name)
+        if len(self._characters) > 1:
+            if self._last_cycle is None:
+                self._last_cycle = now  # baseline; first cycle is cycle_ms later
+            elif (now - self._last_cycle) * 1000.0 >= self._cycle_ms:
+                self._last_cycle = now
+                self._i = (self._i + 1) % len(self._characters)
+                self.group[self._slot] = self._characters[self._i].tilegrid
+                _log(self._debug, "cycled to", self._characters[self._i].name)
 
         character = self._characters[self._i]
         character.set_state(self._forced_state or state_for_minutes(minutes))
