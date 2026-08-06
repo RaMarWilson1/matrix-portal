@@ -1,0 +1,13 @@
+# Character art is not committed; sprites_example/ ships placeholders instead.
+sprites/
+
+# Secrets live here; settings.toml.example is committed.
+settings.toml
+
+# Python sim virtualenv + caches
+.env/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

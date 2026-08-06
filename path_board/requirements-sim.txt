@@ -1,0 +1,12 @@
+# Laptop simulator dependencies (not needed on the board).
+#   python3 -m venv .env && source .env/bin/activate
+#   pip install -r path_board/requirements-sim.txt
+blinka-displayio-pygamedisplay
+adafruit-blinka-displayio
+pygame
+pillow
+
+# Needed for the departures text and sprite sheets to render in the sim.
+# On the board these ship in the CircuitPython library bundle instead.
+adafruit-circuitpython-display-text
+adafruit-circuitpython-imageload

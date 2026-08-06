@@ -1,0 +1,17 @@
+# Copy to settings.toml (gitignored) and fill in your values.
+
+# Wi-Fi. CircuitPython 9 reads these two names automatically at boot.
+CIRCUITPY_WIFI_SSID = "your-network"
+CIRCUITPY_WIFI_PASSWORD = "your-password"
+
+# PATH departures proxy. Returns JSON shaped like:
+#   {"station":"NWK","updated":1754400000,
+#    "departures":[{"line":"NWK-WTC","dir":"E","min":3}, ...]}
+PROXY_URL = "https://your-proxy.example.com/path"
+
+# Which station to show: "NWK" (Newark Penn) or "HAR" (Harrison).
+# Not signed a lease yet -- keep this configurable, never hardcoded.
+STATION = "NWK"
+
+# Optional. Seconds between live fetches (default 30).
+POLL_SECONDS = "30"
